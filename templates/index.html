@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guessing Game 🎯</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: #0B0F19;
+            /* Cosmic Dark */
+            color: #F8FAFC;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating Particles Canvas */
+        #bg-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .card {
+            position: relative;
+            z-index: 10;
+            background: rgba(15, 23, 42, 0.70);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            padding: 35px 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 35px rgba(99, 102, 241, 0.25), 0 20px 40px rgba(0, 0, 0, 0.6);
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #F8FAFC;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 22px;
+            text-shadow: 0 0 12px rgba(248, 250, 252, 0.3);
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            font-size: 14px;
+            margin-top: 10px;
+            color: #94A3B8;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 15px;
+            background: #1E293B;
+            color: #F8FAFC;
+            outline: none;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #38BDF8;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0 5px 0;
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            color: #FFFFFF;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .hint-box {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            font-weight: 500;
+            color: #38BDF8;
+        }
+
+        h3 {
+            color: #FB7185;
+            margin-bottom: 10px;
+            font-size: 18px;
+            text-shadow: 0 0 10px rgba(251, 113, 133, 0.2);
+        }
+
+        table {
+            width: 100%;
+            margin-top: 10px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 14px;
+        }
+
+        th {
+            color: #38BDF8;
+            font-weight: 600;
+        }
+
+        td {
+            color: #CBD5E1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="card">
+        <h1>🎯 Guess The Number</h1>
+
+        <!-- STEP 1: PLAYER INFO & RANGE CHOICE -->
+        <div id="setup-sec">
+            <input type="text" id="playerName" placeholder="Enter your name..." required />
+            <label>Select Range Option:</label>
+            <select id="rangeChoice">
+                <option value="1">0 to 10</option>
+                <option value="2">11 to 30</option>
+                <option value="3">31 to 50</option>
+                <option value="4">61 to 80</option>
+                <option value="5">81 to 100</option>
+            </select>
+            <button onclick="startGame()">Start Game 🚀</button>
+        </div>
+
+        <!-- STEP 2: GAMEPLAY AREA -->
+        <div id="game-sec" class="hidden">
+            <p id="range-info" style="color:#38BDF8; font-weight: 500;"></p>
+            <input type="number" id="userGuess" placeholder="Enter your guess..." />
+            <button onclick="makeGuess()">Submit Guess</button>
+            <div id="feedback" class="hint-box hidden"></div>
+            <p style="margin-top:15px; font-size:14px; color:#94A3B8;">Attempts: <span id="attempt-count"
+                    style="color:#38BDF8; font-weight:bold; font-size:16px;">0</span></p>
+        </div>
+
+        <!-- STEP 3: LEADERBOARD -->
+        <div id="leaderboard-sec" style="margin-top: 25px;">
+            <h3>🏆 Leaderboard (Top Players)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>Range</th>
+                        <th>Attempts</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    <tr>
+                        <td colspan="3" style="text-align:center; color:#64748B;">No games played yet!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- BACKGROUND CANVAS ANIMATION ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const items = ['?', '🎲', '✨', '42', '7', '99', '12', '88', '?', '10', '50', '3'];
+        const particles = [];
+        const mouse = { x: -1000, y: -1000 };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        for (let i = 0; i < 40; i++) {
+            particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                text: items[Math.floor(Math.random() * items.length)],
+                size: Math.random() * 14 + 12,
+                speedY: Math.random() * 0.6 + 0.2,
+                alpha: Math.random() * 0.4 + 0.1,
+                originalAlpha: Math.random() * 0.3 + 0.15,
+                vx: 0,
+                vy: 0
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            particles.forEach(p => {
+                p.y -= p.speedY;
+                if (p.y < -20) {
+                    p.y = height + 20;
+                    p.x = Math.random() * width;
+                }
+
+                // Mouse Repulsion Effect
+                const dx = p.x - mouse.x;
+                const dy = p.y - mouse.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 120) {
+                    const force = (120 - dist) / 120;
+                    p.x += (dx / dist) * force * 3;
+                    p.y += (dy / dist) * force * 3;
+                    p.alpha = Math.min(0.8, p.alpha + 0.05);
+                } else if (p.alpha > p.originalAlpha) {
+                    p.alpha -= 0.01;
+                }
+
+                ctx.font = `${p.size}px Segoe UI, sans-serif`;
+                ctx.fillStyle = `rgba(148, 163, 184, ${p.alpha})`;
+                ctx.fillText(p.text, p.x, p.y);
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- GAME LOGIC ---
+        async function startGame() {
+            const name = document.getElementById('playerName').value.trim();
+            const range_choice = document.getElementById('rangeChoice').value;
+
+            if (!name) {
+                alert('Please enter your name first!');
+                return;
+            }
+
+            const res = await fetch('/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, range_choice })
+            });
+            const data = await res.json();
+
+            document.getElementById('setup-sec').classList.add('hidden');
+            document.getElementById('game-sec').classList.remove('hidden');
+            document.getElementById('range-info').innerText = `Guess a number between ${data.range_str}`;
+            document.getElementById('attempt-count').innerText = '0';
+            document.getElementById('feedback').classList.add('hidden');
+        }
+
+        async function makeGuess() {
+            const guess = document.getElementById('userGuess').value;
+            if (!guess) return;
+
+            const res = await fetch('/guess', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ guess })
+            });
+            const data = await res.json();
+
+            const feedback = document.getElementById('feedback');
+            feedback.classList.remove('hidden');
+            feedback.innerText = data.message;
+
+            if (data.attempts) {
+                document.getElementById('attempt-count').innerText = data.attempts;
+            }
+
+            if (data.status === 'win') {
+                updateLeaderboard(data.leaderboard);
+                setTimeout(() => {
+                    alert(data.message);
+                    document.getElementById('game-sec').classList.add('hidden');
+                    document.getElementById('setup-sec').classList.remove('hidden');
+                    document.getElementById('userGuess').value = '';
+                }, 500);
+            }
+        }
+
+        function updateLeaderboard(list) {
+            const tbody = document.getElementById('leaderboard-body');
+            if (!list || list.length === 0) return;
+
+            tbody.innerHTML = list.map(item => `
+            <tr>
+                <td>${item.name}</td>
+                <td>${item.range}</td>
+                <td>${item.attempts}</td>
+            </tr>
+        `).join('');
+        }
+    </script>
+
+</body>
+
+</html>
